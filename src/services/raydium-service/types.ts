@@ -1,5 +1,4 @@
 import { PublicKey } from '@solana/web3.js';
-import { BN } from '@project-serum/anchor';
 
 export interface PoolConfig {
     tokenMint: PublicKey;
@@ -7,17 +6,16 @@ export interface PoolConfig {
     delay: number;
 }
 
-export interface PoolState {
+export interface PoolMetrics {
     liquidity: number;
     price: number;
     marketCap: number;
 }
 
-export interface SerializedPoolData {
-    tokenVaultA: PublicKey;
-    tokenVaultB: PublicKey;
-    tokenAmountA: BN;
-    tokenAmountB: BN;
+export interface PoolState {
+    liquidity: number;
+    price: number;
+    marketCap: number;
 }
 
 export interface ExtendedPoolAccount {

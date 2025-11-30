@@ -1,6 +1,7 @@
 import { PublicKey, Connection } from '@solana/web3.js';
 import * as readline from 'readline';
 import { RaydiumPoolMonitor } from './raydiumMonitor';
+import { log, logError } from '../../utils/logger';
 
 export class RaydiumAnalyzer {
     private connection: Connection;
@@ -18,12 +19,12 @@ export class RaydiumAnalyzer {
 
     private async getTokenAddressFromUser(rl: readline.Interface): Promise<PublicKey> {
         return new Promise((resolve, reject) => {
-            rl.question('Please enter the token address: ', (address) => {
+            rl.question('please enter the token address: ', (address) => {
                 try {
                     const pubkey = new PublicKey(address.trim());
                     resolve(pubkey);
                 } catch (error) {
-                    reject(new Error('Invalid token address format'));
+                    reject(new Error('invalid token address format'));
                 }
             });
         });
@@ -35,16 +36,16 @@ export class RaydiumAnalyzer {
         try {
             try {
                 const version = await this.connection.getVersion();
-                console.log('RPC connected successfully');
+                log('rpc connected successfully');
             } catch (error) {
-                console.error('Failed to connect to RPC:', error);
+                logError('failed to connect to rpc', error);
                 return;
             }
 
             while (true) {
                 try {
                     const tokenMint = await this.getTokenAddressFromUser(rl);
-                    console.log(`Trying to find pool with token ${tokenMint.toString()}...`);
+                    log(`trying to find pool with token ${tokenMint.toString()}...`);
 
                     const monitor = new RaydiumPoolMonitor({
                         tokenMint,
@@ -55,23 +56,23 @@ export class RaydiumAnalyzer {
                     const poolInfo = await monitor.findMostLiquidPool();
 
                     if (!poolInfo) {
-                        console.log('Pool not found or could not be analyzed for this token.');
+                        log('pool not found or cant be analyzed for this token');
                         const retryAnswer = await new Promise<string>((resolve) => {
-                            rl.question('Would you like to try another token? (y/n): ', resolve);
+                            rl.question('would you like to try another token? (y/n): ', resolve);
                         });
                         if (retryAnswer.toLowerCase() !== 'y') break;
                         continue;
                     }
 
-                    console.log('\nPool Information:');
-                    console.log('----------------');
-                    console.log(`Pool Address: ${poolInfo.poolAddress.toString()}`);
-                    console.log(`Liquidity: $${poolInfo.metrics.liquidity.toLocaleString('en-US', { maximumFractionDigits: 2 })}`);
-                    console.log(`Price: $${poolInfo.metrics.price.toLocaleString('en-US', { maximumFractionDigits: 6 })}`);
-                    console.log(`Market Cap: $${poolInfo.metrics.marketCap.toLocaleString('en-US', { maximumFractionDigits: 2 })}`);
+                    log('--- pool info ---');
+                    log(`address:    ${poolInfo.poolAddress.toString()}`);
+                    log(`liquidity:  $${poolInfo.metrics.liquidity.toLocaleString('en-US', { maximumFractionDigits: 2 })}`);
+                    log(`price:      $${poolInfo.metrics.price.toLocaleString('en-US', { maximumFractionDigits: 6 })}`);
+                    log(`market cap: $${poolInfo.metrics.marketCap.toLocaleString('en-US', { maximumFractionDigits: 2 })}`);
+                    log('-----------------');
 
                     const continueAnswer = await new Promise<string>((resolve) => {
-                        rl.question('\nWould you like to check another token? (y/n): ', resolve);
+                        rl.question('check another token? (y/n): ', resolve);
                     });
 
                     if (continueAnswer.toLowerCase() !== 'y') {
@@ -79,9 +80,9 @@ export class RaydiumAnalyzer {
                     }
 
                 } catch (error) {
-                    console.error('Error occurred:', error);
+                    logError('error occurred', error);
                     const retryAnswer = await new Promise<string>((resolve) => {
-                        rl.question('Would you like to try again? (y/n): ', resolve);
+                        rl.question('would you like to try again? (y/n): ', resolve);
                     });
                     if (retryAnswer.toLowerCase() !== 'y') break;
                 }
